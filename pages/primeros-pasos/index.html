@@ -791,7 +791,8 @@ rustup component add llvm-tools-preview</code></pre>
                             <p class="step-article__lead">
                                 Con la toolchain de Rust preparada, ahora vamos
                                 a instalar las herramientas del sistema que
-                                usaremos para crear y compilar los proyectos de Mini Lab.
+                                usaremos para crear y compilar los proyectos de
+                                Mini Lab.
                             </p>
                         </header>
 
@@ -812,9 +813,9 @@ rustup component add llvm-tools-preview</code></pre>
                                 </h3>
 
                                 <p class="toolchain-block__description">
-                                    Git es necesario para obtener los templates y
-                                    recursos que utilizaremos durante el recorrido
-                                    de Mini Lab.
+                                    Git es necesario para obtener los templates
+                                    y recursos que utilizaremos durante el
+                                    recorrido de Mini Lab.
                                 </p>
 
                                 <div class="command-block">
@@ -849,14 +850,177 @@ sudo apt install git</code></pre>
                                 </div>
                             </div>
                         </section>
-                        <aside class="step-note">
-                            <span class="step-note__icon" aria-hidden="true">¡</span>
-                            <p>
-                                Herramientas asociadas a depuración o carga sobre
-                                hardware físico, como GDB, OpenOCD y picotool, no
-                                forman parte del recorrido actual.
-                            </p>
-                        </aside>
+                        <!-- Hardware físico -->
+                        <section class="toolchain-block" id="instalar-picotool">
+                            <span class="toolchain-block__number">02</span>
+
+                            <div class="toolchain-block__content">
+                                <h3 class="toolchain-block__title">
+                                    Instalá picotool (hardware físico)
+                                </h3>
+
+                                <p class="toolchain-block__description">
+                                    <strong>picotool</strong> es una herramienta
+                                    que permite cargar firmware en la Raspberry
+                                    Pi Pico 2 W mediante una conexión USB, sin
+                                    necesidad de utilizar un programador
+                                    externo.
+                                </p>
+
+                                <aside class="step-note">
+                                    <span
+                                        class="step-note__icon"
+                                        aria-hidden="true"
+                                        >i</span
+                                    >
+                                    <p>
+                                        Este paso es necesario únicamente si vas
+                                        a realizar las actividades con hardware
+                                        físico. Si vas a utilizar Velxio, podés
+                                        continuar con el siguiente paso.
+                                    </p>
+                                </aside>
+
+                                <h4>Instalá las dependencias</h4>
+
+                                <p class="toolchain-block__description">
+                                    En Ubuntu y distribuciones derivadas de
+                                    Debian:
+                                </p>
+
+                                <div class="command-block">
+                                    <div class="command-block__header">
+                                        <span>Terminal</span>
+                                        <span>APT</span>
+                                    </div>
+                                    <pre
+                                        class="command-block__code"
+                                    ><code>sudo apt update
+sudo apt install build-essential pkg-config libusb-1.0-0-dev cmake</code></pre>
+                                </div>
+
+                                <h4>Descargá el Pico SDK</h4>
+
+                                <p class="toolchain-block__description">
+                                    El SDK proporciona los recursos necesarios
+                                    para compilar picotool desde su código
+                                    fuente.
+                                </p>
+
+                                <div class="command-block">
+                                    <div class="command-block__header">
+                                        <span>Terminal</span>
+                                    </div>
+                                    <pre
+                                        class="command-block__code"
+                                    ><code>mkdir -p ~/pico
+cd ~/pico
+git clone https://github.com/raspberrypi/pico-sdk.git
+cd pico-sdk
+git submodule update --init</code></pre>
+                                </div>
+
+                                <h4>Compilá e instalá picotool</h4>
+
+                                <div class="command-block">
+                                    <div class="command-block__header">
+                                        <span>Terminal</span>
+                                    </div>
+                                    <pre
+                                        class="command-block__code"
+                                    ><code>cd ~/pico
+git clone https://github.com/raspberrypi/picotool.git
+cd picotool
+cmake -S . -B build -DPICO_SDK_PATH="$HOME/pico/pico-sdk"
+cmake --build build
+sudo cmake --install build</code></pre>
+                                </div>
+
+                                <h4>Configurá los permisos USB</h4>
+
+                                <p class="toolchain-block__description">
+                                    Instalá las reglas de udev para permitir que
+                                    picotool acceda a la placa sin necesidad de
+                                    utilizar sudo.
+                                </p>
+
+                                <div class="command-block">
+                                    <div class="command-block__header">
+                                        <span>Terminal</span>
+                                    </div>
+                                    <pre
+                                        class="command-block__code"
+                                    ><code>sudo cp udev/60-picotool.rules /etc/udev/rules.d/
+sudo udevadm control --reload-rules
+sudo udevadm trigger</code></pre>
+                                </div>
+
+                                <h4>Verificá la instalación</h4>
+
+                                <div class="command-block">
+                                    <div class="command-block__header">
+                                        <span>Terminal</span>
+                                    </div>
+                                    <pre
+                                        class="command-block__code"
+                                    ><code>picotool version</code></pre>
+                                </div>
+
+                                <p class="toolchain-block__description">
+                                    Para comprobar la comunicación con la placa,
+                                    mantené presionado el botón BOOTSEL mientras
+                                    la conectás mediante un cable USB de datos.
+                                    Luego soltá el botón y ejecutá:
+                                </p>
+
+                                <div class="command-block">
+                                    <div class="command-block__header">
+                                        <span>Terminal</span>
+                                    </div>
+                                    <pre
+                                        class="command-block__code"
+                                    ><code>picotool info -a</code></pre>
+                                </div>
+
+                                <p class="toolchain-block__description">
+                                    Si la conexión es correcta, picotool
+                                    mostrará información del microcontrolador
+                                    RP2350.
+                                </p>
+
+                                <h4>
+                                    Permisos para la comunicación serial USB
+                                </h4>
+
+                                <p class="toolchain-block__description">
+                                    Si tu usuario no tiene permisos para acceder
+                                    a los puertos seriales y estos pertenecen al
+                                    grupo dialout, agregá tu usuario a dicho
+                                    grupo:
+                                </p>
+
+                                <div class="command-block">
+                                    <div class="command-block__header">
+                                        <span>Terminal</span>
+                                    </div>
+                                    <pre
+                                        class="command-block__code"
+                                    ><code>sudo usermod -aG dialout "$USER"</code></pre>
+                                </div>
+
+                                <aside class="step-note">
+                                    <span
+                                        class="step-note__icon"
+                                        aria-hidden="true"
+                                        >i</span
+                                    >
+                                    <p>
+                                        Cerrá sesión y volvé a iniciarla para
+                                        aplicar los cambios de permisos.
+                                    </p>
+                                </aside>
+                            </div>
+                        </section>
                     </article>
                 </div>
             </section>
@@ -1137,7 +1301,6 @@ sudo apt install git</code></pre>
                             </div>
                         </section>
 
-
                         <section class="environment-ready">
                             <span
                                 class="environment-ready__icon"
@@ -1157,9 +1320,9 @@ sudo apt install git</code></pre>
 
                                 <p class="environment-ready__description">
                                     Si las verificaciones anteriores fueron
-                                    exitosas, el entorno está preparado para crear
-                                    y compilar nuestro primer firmware para el
-                                    RP2350.
+                                    exitosas, el entorno está preparado para
+                                    crear y compilar nuestro primer firmware
+                                    para el RP2350.
                                 </p>
                             </div>
                         </section>
@@ -1167,7 +1330,7 @@ sudo apt install git</code></pre>
                 </div>
             </section>
 
-                        <!-- =========================
+            <!-- =========================
         PASO 05
         ========================= -->
 
@@ -1200,8 +1363,8 @@ sudo apt install git</code></pre>
 
                             <p class="step-article__lead">
                                 Con el entorno preparado, vamos a crear un
-                                proyecto para el RP2350, adaptarlo al entorno
-                                de simulación y compilarlo para su ARM Cortex-M33.
+                                proyecto para el RP2350, adaptarlo al entorno de
+                                simulación y compilarlo para su ARM Cortex-M33.
                             </p>
                         </header>
 
@@ -1214,10 +1377,10 @@ sudo apt install git</code></pre>
 
                             <p>
                                 Mini Lab utiliza el template
-                                <code>rp235x-project-template</code> para evitar configurar
-                                manualmente desde cero el linker, el layout de
-                                memoria y la estructura básica necesaria para un
-                                proyecto bare-metal.
+                                <code>rp235x-project-template</code> para evitar
+                                configurar manualmente desde cero el linker, el
+                                layout de memoria y la estructura básica
+                                necesaria para un proyecto bare-metal.
                             </p>
                         </aside>
 
@@ -1232,8 +1395,9 @@ sudo apt install git</code></pre>
                                 </h3>
 
                                 <p class="toolchain-block__description">
-                                    Usamos cargo-generate para crear un nuevo proyecto
-                                    a partir del template oficial de rp-rs.
+                                    Usamos cargo-generate para crear un nuevo
+                                    proyecto a partir del template oficial de
+                                    rp-rs.
                                 </p>
 
                                 <div class="command-block">
@@ -1261,24 +1425,30 @@ sudo apt install git</code></pre>
                                     ><code>mini-lab-hello</code></pre>
                                 </div>
                                 <p class="toolchain-block__description">
-                                    Si pregunta qué método de flashing querés 
+                                    Si pregunta qué método de flashing querés
                                     utilizar, seleccioná:
                                 </p>
                                 <div class="command-block">
                                     <div class="command-block__header">
                                         <span>Flashing method</span>
                                     </div>
-                                    <pre class="command-block__code"><code>none</code></pre>
+                                    <pre
+                                        class="command-block__code"
+                                    ><code>none</code></pre>
                                 </div>
                                 <aside class="step-note step-note--inline">
-                                    <span class="step-note__icon" aria-hidden="true">
+                                    <span
+                                        class="step-note__icon"
+                                        aria-hidden="true"
+                                    >
                                         ¡
                                     </span>
                                     <p>
                                         En esta etapa no programaremos una placa
-                                        física. El firmware será cargado posteriormente
-                                        en el simulador, por eso no necesitamos
-                                        configurar un método de flashing.
+                                        física. El firmware será cargado
+                                        posteriormente en el simulador, por eso
+                                        no necesitamos configurar un método de
+                                        flashing.
                                     </p>
                                 </aside>
                             </div>
@@ -1372,125 +1542,114 @@ sudo apt install git</code></pre>
                         </section>
 
                         <!-- 04 -->
-                         <section class="toolchain-block">
-                <span class="toolchain-block__number">04</span>
+                        <section class="toolchain-block">
+                            <span class="toolchain-block__number">04</span>
 
+                            <div class="toolchain-block__content">
+                                <h3 class="toolchain-block__title">
+                                    Adaptá el LED al simulador
+                                </h3>
 
-                <div class="toolchain-block__content">
-                    <h3 class="toolchain-block__title">
-                        Adaptá el LED al simulador
-                    </h3>
+                                <p class="toolchain-block__description">
+                                    El ejemplo original utiliza GPIO25 porque
+                                    está pensado para el LED de una Raspberry Pi
+                                    Pico. La placa RP2350 disponible actualmente
+                                    en Velxio utiliza una distribución
+                                    diferente.
+                                </p>
 
+                                <p class="toolchain-block__description">
+                                    Abrí <code>src/main.rs</code> y reemplazá:
+                                </p>
 
-                    <p class="toolchain-block__description">
-                        El ejemplo original utiliza GPIO25 porque está
-                        pensado para el LED de una Raspberry Pi Pico.
-                        La placa RP2350 disponible actualmente en Velxio
-                        utiliza una distribución diferente.
-                    </p>
+                                <div class="command-block">
+                                    <div class="command-block__header">
+                                        <span>Original</span>
+                                    </div>
 
+                                    <pre
+                                        class="command-block__code"
+                                    ><code>let mut led_pin = pins.gpio25.into_push_pull_output();</code></pre>
+                                </div>
 
-                    <p class="toolchain-block__description">
-                        Abrí <code>src/main.rs</code> y reemplazá:
-                    </p>
+                                <p class="toolchain-block__description">por:</p>
 
+                                <div class="command-block">
+                                    <div class="command-block__header">
+                                        <span>Mini Lab / Velxio</span>
+                                    </div>
 
-                    <div class="command-block">
-                        <div class="command-block__header">
-                            <span>Original</span>
-                        </div>
+                                    <pre
+                                        class="command-block__code"
+                                    ><code>let mut led_pin = pins.gpio15.into_push_pull_output();</code></pre>
+                                </div>
 
+                                <aside class="step-note step-note--inline">
+                                    <span
+                                        class="step-note__icon"
+                                        aria-hidden="true"
+                                    >
+                                        i
+                                    </span>
 
-                        <pre class="command-block__code"><code>let mut led_pin = pins.gpio25.into_push_pull_output();</code></pre>
-                    </div>
+                                    <p>
+                                        Más adelante conectaremos un LED virtual
+                                        a GPIO15. Este cambio corresponde al
+                                        entorno de simulación actual y podrá
+                                        revisarse cuando trabajemos con la placa
+                                        física.
+                                    </p>
+                                </aside>
+                            </div>
+                        </section>
 
+                        <!-- 05 - UART -->
 
-                    <p class="toolchain-block__description">
-                        por:
-                    </p>
+                        <section class="toolchain-block">
+                            <span class="toolchain-block__number">05</span>
 
+                            <div class="toolchain-block__content">
+                                <h3 class="toolchain-block__title">
+                                    Agregá salida serial
+                                </h3>
 
-                    <div class="command-block">
-                        <div class="command-block__header">
-                            <span>Mini Lab / Velxio</span>
-                        </div>
+                                <p class="toolchain-block__description">
+                                    Además del LED, vamos a enviar mensajes
+                                    mediante UART para poder observar la
+                                    ejecución desde el Serial Monitor del
+                                    simulador.
+                                </p>
 
+                                <p class="toolchain-block__description">
+                                    Agregá estos imports al comienzo de
+                                    <code>main.rs</code>:
+                                </p>
 
-                        <pre class="command-block__code"><code>let mut led_pin = pins.gpio15.into_push_pull_output();</code></pre>
-                    </div>
+                                <div class="command-block">
+                                    <div class="command-block__header">
+                                        <span>Rust</span>
+                                    </div>
 
-
-                    <aside class="step-note step-note--inline">
-                        <span
-                            class="step-note__icon"
-                            aria-hidden="true"
-                        >
-                            i
-                        </span>
-
-
-                        <p>
-                            Más adelante conectaremos un LED virtual a
-                            GPIO15. Este cambio corresponde al entorno de
-                            simulación actual y podrá revisarse cuando
-                            trabajemos con la placa física.
-                        </p>
-                    </aside>
-                </div>
-            </section>
-
-
-            <!-- 05 - UART -->
-
-
-            <section class="toolchain-block">
-                <span class="toolchain-block__number">05</span>
-
-
-                <div class="toolchain-block__content">
-                    <h3 class="toolchain-block__title">
-                        Agregá salida serial
-                    </h3>
-
-
-                    <p class="toolchain-block__description">
-                        Además del LED, vamos a enviar mensajes mediante
-                        UART para poder observar la ejecución desde el
-                        Serial Monitor del simulador.
-                    </p>
-
-
-                    <p class="toolchain-block__description">
-                        Agregá estos imports al comienzo de
-                        <code>main.rs</code>:
-                    </p>
-
-
-                    <div class="command-block">
-                        <div class="command-block__header">
-                            <span>Rust</span>
-                        </div>
-
-
-                        <pre class="command-block__code"><code>use rp235x_hal::fugit::RateExtU32;
+                                    <pre
+                                        class="command-block__code"
+                                    ><code>use rp235x_hal::fugit::RateExtU32;
 use rp235x_hal::uart::{DataBits, StopBits, UartConfig};</code></pre>
-                    </div>
+                                </div>
 
+                                <p class="toolchain-block__description">
+                                    Después de inicializar los pines, agregá la
+                                    configuración de UART0:
+                                </p>
 
-                    <p class="toolchain-block__description">
-                        Después de inicializar los pines, agregá la
-                        configuración de UART0:
-                    </p>
+                                <div class="command-block">
+                                    <div class="command-block__header">
+                                        <span>Rust</span>
+                                        <span>UART0</span>
+                                    </div>
 
-
-                    <div class="command-block">
-                        <div class="command-block__header">
-                            <span>Rust</span>
-                            <span>UART0</span>
-                        </div>
-
-
-                        <pre class="command-block__code"><code>let uart_pins = (
+                                    <pre
+                                        class="command-block__code"
+                                    ><code>let uart_pins = (
     pins.gpio2.into_function(),
     pins.gpio3.into_function(),
 );
@@ -1515,22 +1674,21 @@ let uart0 =
 
 
 uart0.write_full_blocking(b"Mini Lab iniciado\r\n");</code></pre>
-                    </div>
+                                </div>
 
+                                <p class="toolchain-block__description">
+                                    Finalmente, reemplazá el loop principal por:
+                                </p>
 
-                    <p class="toolchain-block__description">
-                        Finalmente, reemplazá el loop principal por:
-                    </p>
+                                <div class="command-block">
+                                    <div class="command-block__header">
+                                        <span>Rust</span>
+                                        <span>Loop</span>
+                                    </div>
 
-
-                    <div class="command-block">
-                        <div class="command-block__header">
-                            <span>Rust</span>
-                            <span>Loop</span>
-                        </div>
-
-
-                        <pre class="command-block__code"><code>loop {
+                                    <pre
+                                        class="command-block__code"
+                                    ><code>loop {
     info!("on!");
     led_pin.set_high().unwrap();
     uart0.write_full_blocking(b"LED ON\r\n");
@@ -1546,29 +1704,26 @@ uart0.write_full_blocking(b"Mini Lab iniciado\r\n");</code></pre>
 
     delay.delay_ms(500);
 }</code></pre>
-                    </div>
+                                </div>
 
+                                <aside class="step-note step-note--inline">
+                                    <span
+                                        class="step-note__icon"
+                                        aria-hidden="true"
+                                    >
+                                        i
+                                    </span>
 
-                    <aside class="step-note step-note--inline">
-                        <span
-                            class="step-note__icon"
-                            aria-hidden="true"
-                        >
-                            i
-                        </span>
+                                    <p>
+                                        UART0 utiliza GPIO2 como TX y GPIO3 como
+                                        RX a 115200 baudios. En el siguiente
+                                        paso utilizaremos el Serial Monitor de
+                                        Velxio para observar estos mensajes.
+                                    </p>
+                                </aside>
+                            </div>
+                        </section>
 
-
-                        <p>
-                            UART0 utiliza GPIO2 como TX y GPIO3 como RX
-                            a 115200 baudios. En el siguiente paso
-                            utilizaremos el Serial Monitor de Velxio para
-                            observar estos mensajes.
-                        </p>
-                    </aside>
-                </div>
-            </section>
-
-                        
                         <!-- 06 -->
                         <section class="toolchain-block">
                             <span class="toolchain-block__number"> 06 </span>
@@ -1644,9 +1799,10 @@ uart0.write_full_blocking(b"Mini Lab iniciado\r\n");</code></pre>
 
                                     <p>
                                         Aunque el archivo no tenga una extensión
-                                        visible, es un ejecutable ELF ARM. Velxio
-                                        puede cargar este archivo directamente, por
-                                        lo que no necesitamos convertirlo a BIN o UF2.
+                                        visible, es un ejecutable ELF ARM.
+                                        Velxio puede cargar este archivo
+                                        directamente, por lo que no necesitamos
+                                        convertirlo a BIN o UF2.
                                     </p>
                                 </aside>
                             </div>
@@ -1697,452 +1853,480 @@ uart0.write_full_blocking(b"Mini Lab iniciado\r\n");</code></pre>
             ========================= -->
 
             <section
-    id="ejecutar-probar"
-    class="step-content"
-    data-step-panel="6"
-    data-step-title="Ejecutá y probá"
-    hidden
->
-    <div class="page-container">
-        <article class="step-article">
-            <header class="step-article__header">
-                <div class="step-article__eyebrow">
-                    <span class="step-article__number">06</span>
+                id="ejecutar-probar"
+                class="step-content"
+                data-step-panel="6"
+                data-step-title="Ejecutá y probá"
+                hidden
+            >
+                <div class="page-container">
+                    <article class="step-article">
+                        <header class="step-article__header">
+                            <div class="step-article__eyebrow">
+                                <span class="step-article__number">06</span>
 
-                    <span
-                        class="step-article__line"
-                        aria-hidden="true"
-                    ></span>
+                                <span
+                                    class="step-article__line"
+                                    aria-hidden="true"
+                                ></span>
 
-                    <span class="step-article__category">
-                        Simulación
-                    </span>
-                </div>
-
-                <h2 class="step-article__title">
-                    Ejecutá tu firmware en Velxio
-                </h2>
-
-                <p class="step-article__lead">
-                    Velxio es un entorno de simulación que permite ejecutar
-                    firmware para microcontroladores y probar su comportamiento
-                    sin utilizar hardware físico. En Mini Lab lo utilizaremos
-                    para cargar el firmware que compilamos con Rust, conectar
-                    componentes virtuales y comprobar su funcionamiento.
-                </p>
-            </header>
-
-            <aside class="step-note">
-                <span
-                    class="step-note__icon"
-                    aria-hidden="true"
-                >
-                    i
-                </span>
-
-                <p>
-                    En este primer recorrido vamos a comprobar dos aspectos
-                    del firmware: una salida GPIO mediante un LED virtual y
-                    una salida UART mediante el Serial Monitor de Velxio.
-                </p>
-            </aside>
-
-            <aside class="step-note">
-                <span
-                    class="step-note__icon"
-                    aria-hidden="true"
-                >
-                    i
-                </span>
-
-                <p>
-                    Velxio no dispone actualmente de la misma Raspberry
-                    Pi Pico 2 utilizada como referencia por Mini Lab.
-                    Para este recorrido utilizamos una Pimoroni Pico Plus
-                    2 W, que también pertenece a la familia RP2350.
-                    Algunas conexiones y GPIO pueden diferir entre ambas
-                    placas.
-                </p>
-            </aside>
-
-            <!-- 01 - ABRIR VELXIO -->
-
-            <section class="toolchain-block">
-                <span class="toolchain-block__number">01</span>
-
-                <div class="toolchain-block__content">
-                    <h3 class="toolchain-block__title">
-                        Creá un proyecto en Velxio
-                    </h3>
-
-                    <p class="toolchain-block__description">
-                        Abrí Velxio desde el navegador y creá un nuevo
-                        proyecto de simulación.
-                    </p>
-
-                    <p class="toolchain-block__description">
-                        <a
-                            href="https://velxio.dev/editor"
-                            class="step-external-link"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                        >
-                            Abrir Velxio ↗
-                        </a>
-                    </p>
-                    <figure class="step-figure">
-                        <img
-                            src="../../assets/images/velxio-agregar-microcontrolador.jpeg"
-                            alt="Botón Add de Velxio utilizado para agregar una placa o componente al proyecto"
-                            class="step-figure__image"
-                            loading="lazy"
-                            decoding="async"
-                        />
-
-                        <figcaption class="step-figure__caption">
-                            Desde el editor de Velxio, seleccioná
-                            <strong>Add</strong> para agregar una placa al proyecto.
-                        </figcaption>
-                    </figure>
-
-                    <p class="toolchain-block__description">
-                        Seleccioná como placa:
-                    </p>
-
-                    <div class="command-block">
-                        <div class="command-block__header">
-                            <span>Placa virtual</span>
-                        </div>
-
-                        <pre class="command-block__code"><code>Pimoroni Pico Plus 2 W</code></pre>
-                    </div>
-                    <figure class="step-figure">
-                        <img
-                            src="../../assets/images/velxio-pimoroni-pico-plus-2.jpeg"
-                            alt="Selección de la placa Pimoroni Pico Plus 2 W en el catálogo de componentes de Velxio"
-                            class="step-figure__image"
-                            loading="lazy"
-                            decoding="async"
-                        />
-
-                        <figcaption class="step-figure__caption">
-                            Buscá <strong>Pimoroni</strong> y seleccioná
-                            <strong>Pimoroni Pico Plus 2 W</strong>.
-                        </figcaption>
-                    </figure>
-                </div>
-            </section>
-
-            <!-- 02 - CIRCUITO -->
-
-            <section class="toolchain-block">
-                <span class="toolchain-block__number">02</span>
-
-                <div class="toolchain-block__content">
-                    <h3 class="toolchain-block__title">
-                        Conectá un LED a GPIO15
-                    </h3>
-
-                    <p class="toolchain-block__description">
-                        Agregá un LED y una resistencia al circuito
-                        virtual. Utilizaremos GPIO15 porque es el pin que
-                        configuramos en el firmware durante el paso
-                        anterior.
-                    </p>
-
-                    <div class="hardware-flow">
-                        <div class="hardware-flow__step">
-                            <span class="hardware-flow__number">1</span>
-                            
-
-                            <div>
-                                <strong>GPIO15</strong>
-
-                                <p>
-                                    Conectá GPIO15 a una resistencia de
-                                    aproximadamente 220 Ω a 330 Ω.
-                                </p>
+                                <span class="step-article__category">
+                                    Simulación
+                                </span>
                             </div>
-                        </div>
 
-                        <div class="hardware-flow__step">
-                            <span class="hardware-flow__number">2</span>
+                            <h2 class="step-article__title">
+                                Ejecutá tu firmware en Velxio
+                            </h2>
 
-                            <div>
-                                <strong>LED</strong>
+                            <p class="step-article__lead">
+                                Velxio es un entorno de simulación que permite
+                                ejecutar firmware para microcontroladores y
+                                probar su comportamiento sin utilizar hardware
+                                físico. En Mini Lab lo utilizaremos para cargar
+                                el firmware que compilamos con Rust, conectar
+                                componentes virtuales y comprobar su
+                                funcionamiento.
+                            </p>
+                        </header>
 
-                                <p>
-                                    Conectá la resistencia al ánodo del LED.
+                        <aside class="step-note">
+                            <span class="step-note__icon" aria-hidden="true">
+                                i
+                            </span>
+
+                            <p>
+                                En este primer recorrido vamos a comprobar dos
+                                aspectos del firmware: una salida GPIO mediante
+                                un LED virtual y una salida UART mediante el
+                                Serial Monitor de Velxio.
+                            </p>
+                        </aside>
+
+                        <aside class="step-note">
+                            <span class="step-note__icon" aria-hidden="true">
+                                i
+                            </span>
+
+                            <p>
+                                Velxio no dispone actualmente de la misma
+                                Raspberry Pi Pico 2 utilizada como referencia
+                                por Mini Lab. Para este recorrido utilizamos una
+                                Pimoroni Pico Plus 2 W, que también pertenece a
+                                la familia RP2350. Algunas conexiones y GPIO
+                                pueden diferir entre ambas placas.
+                            </p>
+                        </aside>
+
+                        <!-- 01 - ABRIR VELXIO -->
+
+                        <section class="toolchain-block">
+                            <span class="toolchain-block__number">01</span>
+
+                            <div class="toolchain-block__content">
+                                <h3 class="toolchain-block__title">
+                                    Creá un proyecto en Velxio
+                                </h3>
+
+                                <p class="toolchain-block__description">
+                                    Abrí Velxio desde el navegador y creá un
+                                    nuevo proyecto de simulación.
                                 </p>
-                            </div>
-                        </div>
 
-                        <div class="hardware-flow__step">
-                            <span class="hardware-flow__number">3</span>
-
-                            <div>
-                                <strong>GND</strong>
-
-                                <p>
-                                    Conectá el cátodo del LED a GND.
+                                <p class="toolchain-block__description">
+                                    <a
+                                        href="https://velxio.dev/editor"
+                                        class="step-external-link"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                    >
+                                        Abrir Velxio ↗
+                                    </a>
                                 </p>
+                                <figure class="step-figure">
+                                    <img
+                                        src="../../assets/images/velxio-agregar-microcontrolador.jpeg"
+                                        alt="Botón Add de Velxio utilizado para agregar una placa o componente al proyecto"
+                                        class="step-figure__image"
+                                        loading="lazy"
+                                        decoding="async"
+                                    />
+
+                                    <figcaption class="step-figure__caption">
+                                        Desde el editor de Velxio, seleccioná
+                                        <strong>Add</strong> para agregar una
+                                        placa al proyecto.
+                                    </figcaption>
+                                </figure>
+
+                                <p class="toolchain-block__description">
+                                    Seleccioná como placa:
+                                </p>
+
+                                <div class="command-block">
+                                    <div class="command-block__header">
+                                        <span>Placa virtual</span>
+                                    </div>
+
+                                    <pre
+                                        class="command-block__code"
+                                    ><code>Pimoroni Pico Plus 2 W</code></pre>
+                                </div>
+                                <figure class="step-figure">
+                                    <img
+                                        src="../../assets/images/velxio-pimoroni-pico-plus-2.jpeg"
+                                        alt="Selección de la placa Pimoroni Pico Plus 2 W en el catálogo de componentes de Velxio"
+                                        class="step-figure__image"
+                                        loading="lazy"
+                                        decoding="async"
+                                    />
+
+                                    <figcaption class="step-figure__caption">
+                                        Buscá <strong>Pimoroni</strong> y
+                                        seleccioná
+                                        <strong>Pimoroni Pico Plus 2 W</strong>.
+                                    </figcaption>
+                                </figure>
                             </div>
-                        </div>
-                    </div>
+                        </section>
 
-                    <figure class="step-figure step-figure--circuit">
-                        <img
-                            src="../../assets/images/velxio-conexion-placa.png"
-                            alt="Circuito en Velxio con un LED y una resistencia conectados entre GPIO15 y GND de la Pimoroni Pico Plus 2 W"
-                            class="step-figure__image"
-                            loading="lazy"
-                            decoding="async"
-                        />
+                        <!-- 02 - CIRCUITO -->
 
-                        <figcaption class="step-figure__caption">
-                            El circuito debe quedar conectado como se muestra:
-                            <strong>GPIO15 → resistencia → LED → GND</strong>.
-                        </figcaption>
-                    </figure>
+                        <section class="toolchain-block">
+                            <span class="toolchain-block__number">02</span>
 
-                    <aside class="step-note step-note--inline">
-                        <span
-                            class="step-note__icon"
-                            aria-hidden="true"
-                        >
-                            i
-                        </span>
+                            <div class="toolchain-block__content">
+                                <h3 class="toolchain-block__title">
+                                    Conectá un LED a GPIO15
+                                </h3>
 
-                        <p>
-                            El template original utiliza GPIO25. Lo
-                            reemplazamos por GPIO15 porque la placa virtual
-                            utilizada en este recorrido no expone GPIO25
-                            de la misma manera.
-                        </p>
-                    </aside>
-                </div>
-            </section>
+                                <p class="toolchain-block__description">
+                                    Agregá un LED y una resistencia al circuito
+                                    virtual. Utilizaremos GPIO15 porque es el
+                                    pin que configuramos en el firmware durante
+                                    el paso anterior.
+                                </p>
 
-            <!-- 03 - CARGAR ELF -->
+                                <div class="hardware-flow">
+                                    <div class="hardware-flow__step">
+                                        <span class="hardware-flow__number"
+                                            >1</span
+                                        >
 
-            <section class="toolchain-block">
-                <span class="toolchain-block__number">03</span>
+                                        <div>
+                                            <strong>GPIO15</strong>
 
-                <div class="toolchain-block__content">
-                    <h3 class="toolchain-block__title">
-                        Cargá el firmware
-                    </h3>
+                                            <p>
+                                                Conectá GPIO15 a una resistencia
+                                                de aproximadamente 220 Ω a 330
+                                                Ω.
+                                            </p>
+                                        </div>
+                                    </div>
 
-                    <p class="toolchain-block__description">
-                        Utilizá la opción
-                        <strong>File > Upload Firmware</strong> de Velxio y
-                        seleccioná directamente el ejecutable ELF que
-                        generó Cargo:
-                    </p>
+                                    <div class="hardware-flow__step">
+                                        <span class="hardware-flow__number"
+                                            >2</span
+                                        >
 
-                    <div class="command-block">
-                        <div class="command-block__header">
-                            <span>Firmware</span>
-                            <span>ELF ARM</span>
-                        </div>
+                                        <div>
+                                            <strong>LED</strong>
 
-                        <pre class="command-block__code"><code>target/thumbv8m.main-none-eabihf/release/mini-lab-hello</code></pre>
-                    </div>
+                                            <p>
+                                                Conectá la resistencia al ánodo
+                                                del LED.
+                                            </p>
+                                        </div>
+                                    </div>
 
-                    <aside class="step-note step-note--inline">
-                        <span
-                            class="step-note__icon"
-                            aria-hidden="true"
-                        >
-                            i
-                        </span>
+                                    <div class="hardware-flow__step">
+                                        <span class="hardware-flow__number"
+                                            >3</span
+                                        >
 
-                        <p>
-                            No necesitás convertir el archivo a BIN o UF2.
-                            Velxio puede recibir directamente el ELF
-                            generado por Cargo y preparar internamente la
-                            imagen que utiliza el simulador.
-                        </p>
-                    </aside>
-                </div>
-            </section>
+                                        <div>
+                                            <strong>GND</strong>
 
-            <!-- 04 - ADVERTENCIA -->
+                                            <p>
+                                                Conectá el cátodo del LED a GND.
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
 
-            <section class="toolchain-block">
-                <span class="toolchain-block__number">04</span>
+                                <figure
+                                    class="step-figure step-figure--circuit"
+                                >
+                                    <img
+                                        src="../../assets/images/velxio-conexion-placa.png"
+                                        alt="Circuito en Velxio con un LED y una resistencia conectados entre GPIO15 y GND de la Pimoroni Pico Plus 2 W"
+                                        class="step-figure__image"
+                                        loading="lazy"
+                                        decoding="async"
+                                    />
 
-                <div class="toolchain-block__content">
-                    <h3 class="toolchain-block__title">
-                        Verificá que el firmware fue reconocido
-                    </h3>
+                                    <figcaption class="step-figure__caption">
+                                        El circuito debe quedar conectado como
+                                        se muestra:
+                                        <strong
+                                            >GPIO15 → resistencia → LED →
+                                            GND</strong
+                                        >.
+                                    </figcaption>
+                                </figure>
 
-                    <p class="toolchain-block__description">
-                        Al cargar el archivo, Velxio puede mostrar una
-                        advertencia indicando que detectó firmware ARM
-                        mientras la placa seleccionada es una Pimoroni
-                        Pico Plus 2 W.
-                    </p>
+                                <aside class="step-note step-note--inline">
+                                    <span
+                                        class="step-note__icon"
+                                        aria-hidden="true"
+                                    >
+                                        i
+                                    </span>
 
-                    <div class="command-block">
-                        <div class="command-block__header">
-                            <span>Velxio</span>
-                        </div>
+                                    <p>
+                                        El template original utiliza GPIO25. Lo
+                                        reemplazamos por GPIO15 porque la placa
+                                        virtual utilizada en este recorrido no
+                                        expone GPIO25 de la misma manera.
+                                    </p>
+                                </aside>
+                            </div>
+                        </section>
 
-                        <pre class="command-block__code"><code>detected ARM architecture, but current board is Pimoroni Pico Plus 2W. loading anyway</code></pre>
-                    </div>
+                        <!-- 03 - CARGAR ELF -->
 
-                    <p class="toolchain-block__description">
-                        En este recorrido esa advertencia es esperada.
-                        Después de procesar el archivo, Velxio debería
-                        indicar:
-                    </p>
+                        <section class="toolchain-block">
+                            <span class="toolchain-block__number">03</span>
 
-                    <div class="command-block">
-                        <div class="command-block__header">
-                            <span>Velxio</span>
-                        </div>
+                            <div class="toolchain-block__content">
+                                <h3 class="toolchain-block__title">
+                                    Cargá el firmware
+                                </h3>
 
-                        <pre class="command-block__code"><code>loaded ELF firmware ARM -> binary</code></pre>
-                    </div>
+                                <p class="toolchain-block__description">
+                                    Utilizá la opción
+                                    <strong>File > Upload Firmware</strong> de
+                                    Velxio y seleccioná directamente el
+                                    ejecutable ELF que generó Cargo:
+                                </p>
 
-                    <div class="verification-result">
-                        <span class="verification-result__icon">
-                            ✓
-                        </span>
+                                <div class="command-block">
+                                    <div class="command-block__header">
+                                        <span>Firmware</span>
+                                        <span>ELF ARM</span>
+                                    </div>
 
-                        <p>
-                            Este mensaje confirma que Velxio reconoció el
-                            ELF ARM y cargó el firmware en el simulador.
-                        </p>
-                    </div>
-                </div>
-            </section>
+                                    <pre
+                                        class="command-block__code"
+                                    ><code>target/thumbv8m.main-none-eabihf/release/mini-lab-hello</code></pre>
+                                </div>
 
-            <!-- 05 - EJECUTAR -->
+                                <aside class="step-note step-note--inline">
+                                    <span
+                                        class="step-note__icon"
+                                        aria-hidden="true"
+                                    >
+                                        i
+                                    </span>
 
-            <section class="toolchain-block">
-                <span class="toolchain-block__number">05</span>
+                                    <p>
+                                        No necesitás convertir el archivo a BIN
+                                        o UF2. Velxio puede recibir directamente
+                                        el ELF generado por Cargo y preparar
+                                        internamente la imagen que utiliza el
+                                        simulador.
+                                    </p>
+                                </aside>
+                            </div>
+                        </section>
 
-                <div class="toolchain-block__content">
-                    <h3 class="toolchain-block__title">
-                        Ejecutá el firmware
-                    </h3>
+                        <!-- 04 - ADVERTENCIA -->
 
-                    <p class="toolchain-block__description">
-                        Iniciá la simulación desde Velxio y observá el LED
-                        conectado a GPIO15.
-                    </p>
+                        <section class="toolchain-block">
+                            <span class="toolchain-block__number">04</span>
 
-                    <div class="verification-result">
-                        <span class="verification-result__icon">
-                            ✓
-                        </span>
+                            <div class="toolchain-block__content">
+                                <h3 class="toolchain-block__title">
+                                    Verificá que el firmware fue reconocido
+                                </h3>
 
-                        <p>
-                            Si el LED se enciende y apaga aproximadamente
-                            cada 500 ms, el firmware Rust está ejecutándose
-                            correctamente en el RP2350 virtual.
-                        </p>
-                    </div>
-                </div>
-            </section>
+                                <p class="toolchain-block__description">
+                                    Al cargar el archivo, Velxio puede mostrar
+                                    una advertencia indicando que detectó
+                                    firmware ARM mientras la placa seleccionada
+                                    es una Pimoroni Pico Plus 2 W.
+                                </p>
 
-            <!-- 06 - SERIAL -->
+                                <div class="command-block">
+                                    <div class="command-block__header">
+                                        <span>Velxio</span>
+                                    </div>
 
-            <section class="toolchain-block">
-                <span class="toolchain-block__number">06</span>
+                                    <pre
+                                        class="command-block__code"
+                                    ><code>detected ARM architecture, but current board is Pimoroni Pico Plus 2W. loading anyway</code></pre>
+                                </div>
 
-                <div class="toolchain-block__content">
-                    <h3 class="toolchain-block__title">
-                        Abrí el Serial Monitor
-                    </h3>
+                                <p class="toolchain-block__description">
+                                    En este recorrido esa advertencia es
+                                    esperada. Después de procesar el archivo,
+                                    Velxio debería indicar:
+                                </p>
 
-                    <p class="toolchain-block__description">
-                        Abrí el Serial Monitor de Velxio para observar
-                        los mensajes enviados mediante UART por el
-                        firmware.
-                    </p>
+                                <div class="command-block">
+                                    <div class="command-block__header">
+                                        <span>Velxio</span>
+                                    </div>
 
-                    <p class="toolchain-block__description">
-                        Deberías ver una salida similar a:
-                    </p>
+                                    <pre
+                                        class="command-block__code"
+                                    ><code>loaded ELF firmware ARM -> binary</code></pre>
+                                </div>
 
-                    <div class="command-block">
-                        <div class="command-block__header">
-                            <span>Serial Monitor</span>
-                            <span>115200 baud</span>
-                        </div>
+                                <div class="verification-result">
+                                    <span class="verification-result__icon">
+                                        ✓
+                                    </span>
 
-                        <pre class="command-block__code"><code>Mini Lab iniciado
+                                    <p>
+                                        Este mensaje confirma que Velxio
+                                        reconoció el ELF ARM y cargó el firmware
+                                        en el simulador.
+                                    </p>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- 05 - EJECUTAR -->
+
+                        <section class="toolchain-block">
+                            <span class="toolchain-block__number">05</span>
+
+                            <div class="toolchain-block__content">
+                                <h3 class="toolchain-block__title">
+                                    Ejecutá el firmware
+                                </h3>
+
+                                <p class="toolchain-block__description">
+                                    Iniciá la simulación desde Velxio y observá
+                                    el LED conectado a GPIO15.
+                                </p>
+
+                                <div class="verification-result">
+                                    <span class="verification-result__icon">
+                                        ✓
+                                    </span>
+
+                                    <p>
+                                        Si el LED se enciende y apaga
+                                        aproximadamente cada 500 ms, el firmware
+                                        Rust está ejecutándose correctamente en
+                                        el RP2350 virtual.
+                                    </p>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- 06 - SERIAL -->
+
+                        <section class="toolchain-block">
+                            <span class="toolchain-block__number">06</span>
+
+                            <div class="toolchain-block__content">
+                                <h3 class="toolchain-block__title">
+                                    Abrí el Serial Monitor
+                                </h3>
+
+                                <p class="toolchain-block__description">
+                                    Abrí el Serial Monitor de Velxio para
+                                    observar los mensajes enviados mediante UART
+                                    por el firmware.
+                                </p>
+
+                                <p class="toolchain-block__description">
+                                    Deberías ver una salida similar a:
+                                </p>
+
+                                <div class="command-block">
+                                    <div class="command-block__header">
+                                        <span>Serial Monitor</span>
+                                        <span>115200 baud</span>
+                                    </div>
+
+                                    <pre
+                                        class="command-block__code"
+                                    ><code>Mini Lab iniciado
 LED ON
 LED OFF
 LED ON
 LED OFF
 ...</code></pre>
-                    </div>
+                                </div>
 
-                    <figure class="step-figure">
-                        <img
-                            src="../../assets/images/velxio-test-completo.jpeg"
-                            alt="Firmware Mini Lab ejecutándose en Velxio con el LED encendido y mensajes LED ON y LED OFF visibles en el Serial Monitor"
-                            class="step-figure__image"
-                            loading="lazy"
-                            decoding="async"
-                        />
+                                <figure class="step-figure">
+                                    <img
+                                        src="../../assets/images/velxio-test-completo.jpeg"
+                                        alt="Firmware Mini Lab ejecutándose en Velxio con el LED encendido y mensajes LED ON y LED OFF visibles en el Serial Monitor"
+                                        class="step-figure__image"
+                                        loading="lazy"
+                                        decoding="async"
+                                    />
 
-                        <figcaption class="step-figure__caption">
-                            Resultado esperado: el LED alterna entre encendido y apagado,
-                            mientras el Serial Monitor muestra los mensajes
-                            <code>LED ON</code> y <code>LED OFF</code>.
-                        </figcaption>
-                    </figure>
+                                    <figcaption class="step-figure__caption">
+                                        Resultado esperado: el LED alterna entre
+                                        encendido y apagado, mientras el Serial
+                                        Monitor muestra los mensajes
+                                        <code>LED ON</code> y
+                                        <code>LED OFF</code>.
+                                    </figcaption>
+                                </figure>
 
-                    <div class="verification-result">
-                        <span class="verification-result__icon">
-                            ✓
-                        </span>
+                                <div class="verification-result">
+                                    <span class="verification-result__icon">
+                                        ✓
+                                    </span>
 
-                        <p>
-                            Si el LED parpadea y el Serial Monitor muestra
-                            los mensajes, verificamos tanto la salida GPIO
-                            como la comunicación serial del firmware.
-                        </p>
-                    </div>
+                                    <p>
+                                        Si el LED parpadea y el Serial Monitor
+                                        muestra los mensajes, verificamos tanto
+                                        la salida GPIO como la comunicación
+                                        serial del firmware.
+                                    </p>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- RESULTADO FINAL -->
+
+                        <section class="environment-ready">
+                            <span
+                                class="environment-ready__icon"
+                                aria-hidden="true"
+                            >
+                                ✓
+                            </span>
+
+                            <div>
+                                <p class="environment-ready__eyebrow">
+                                    Primeros pasos completados
+                                </p>
+
+                                <h3 class="environment-ready__title">
+                                    Tu primer firmware está funcionando
+                                </h3>
+
+                                <p class="environment-ready__description">
+                                    Preparaste el entorno, compilaste firmware
+                                    Rust para RP2350, cargaste directamente el
+                                    ELF en Velxio y comprobaste su ejecución
+                                    mediante GPIO y salida serial. Ya podés
+                                    comenzar con las actividades de Mini Lab.
+                                </p>
+                            </div>
+                        </section>
+                    </article>
                 </div>
             </section>
-
-            <!-- RESULTADO FINAL -->
-
-            <section class="environment-ready">
-                <span
-                    class="environment-ready__icon"
-                    aria-hidden="true"
-                >
-                    ✓
-                </span>
-
-                <div>
-                    <p class="environment-ready__eyebrow">
-                        Primeros pasos completados
-                    </p>
-
-                    <h3 class="environment-ready__title">
-                        Tu primer firmware está funcionando
-                    </h3>
-
-                    <p class="environment-ready__description">
-                        Preparaste el entorno, compilaste firmware Rust
-                        para RP2350, cargaste directamente el ELF en
-                        Velxio y comprobaste su ejecución mediante GPIO
-                        y salida serial. Ya podés comenzar con las
-                        actividades de Mini Lab.
-                    </p>
-                </div>
-            </section>
-        </article>
-    </div>
-</section>
             <!-- =========================
         NAVEGACIÓN DEL RECORRIDO
         ========================= -->
