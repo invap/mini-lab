@@ -1360,8 +1360,8 @@ sudo udevadm trigger</code></pre>
 
                             <p class="step-article__lead">
                                 Con el entorno preparado, vamos a crear un
-                                proyecto para el RP2350, adaptarlo al entorno de
-                                simulación y compilarlo para su ARM Cortex-M33.
+                                proyecto para el RP2350, preparar el LED externo
+                                y compilarlo para su ARM Cortex-M33.
                             </p>
                         </header>
 
@@ -1441,11 +1441,10 @@ sudo udevadm trigger</code></pre>
                                         ¡
                                     </span>
                                     <p>
-                                        En esta etapa no programaremos una placa
-                                        física. El firmware será cargado
-                                        posteriormente en el simulador, por eso
-                                        no necesitamos configurar un método de
-                                        flashing.
+                                        Seleccionamos none para compilar sin depender
+                                        de un método de carga. En el paso 6 podrás
+                                        cargar el ELF en Velxio o directamente
+                                        en la placa física con picotool.
                                     </p>
                                 </aside>
                             </div>
@@ -1544,7 +1543,7 @@ sudo udevadm trigger</code></pre>
 
                             <div class="toolchain-block__content">
                                 <h3 class="toolchain-block__title">
-                                    Adaptá el LED al simulador
+                                    Configurá el LED externo
                                 </h3>
 
                                 <p class="toolchain-block__description">
@@ -1590,11 +1589,10 @@ sudo udevadm trigger</code></pre>
                                     </span>
 
                                     <p>
-                                        Más adelante conectaremos un LED virtual
-                                        a GPIO15. Este cambio corresponde al
-                                        entorno de simulación actual y podrá
-                                        revisarse cuando trabajemos con la placa
-                                        física.
+                                        Usaremos GPIO15 para el LED externo tanto
+                                        en Velxio como en la Raspberry Pi Pico 2 W.
+                                        Conservá el delay y el loop de parpadeo
+                                        del template si solo vas a usar hardware físico.
                                     </p>
                                 </aside>
                             </div>
@@ -1607,14 +1605,15 @@ sudo udevadm trigger</code></pre>
 
                             <div class="toolchain-block__content">
                                 <h3 class="toolchain-block__title">
-                                    Agregá salida serial
+                                    Agregá salida serial (Velxio)
                                 </h3>
 
                                 <p class="toolchain-block__description">
                                     Además del LED, vamos a enviar mensajes
-                                    mediante UART para poder observar la
-                                    ejecución desde el Serial Monitor del
-                                    simulador.
+                                    mediante UART para observar la ejecución en
+                                    el Serial Monitor del simulador. Si solo vas
+                                    a probar el LED físico, omití este bloque y
+                                    conservá el loop del template.
                                 </p>
 
                                 <p class="toolchain-block__description">
@@ -1838,7 +1837,7 @@ uart0.write_full_blocking(b"Mini Lab iniciado\r\n");</code></pre>
                             <p>
                                 Ya tenemos código compilado específicamente para
                                 el RP2350. El siguiente paso será cargarlo y
-                                comprobar su ejecución en Velxio.
+                                comprobar su ejecución en Velxio o en la placa física.
                             </p>
                         </aside>
                     </article>
@@ -1868,24 +1867,27 @@ uart0.write_full_blocking(b"Mini Lab iniciado\r\n");</code></pre>
                                 ></span>
 
                                 <span class="step-article__category">
-                                    Simulación
+                                    Ejecución
                                 </span>
                             </div>
 
                             <h2 class="step-article__title">
-                                Ejecutá tu firmware en Velxio
+                                Ejecutá y probá tu firmware
                             </h2>
 
                             <p class="step-article__lead">
-                                Velxio es un entorno de simulación que permite
-                                ejecutar firmware para microcontroladores y
-                                probar su comportamiento sin utilizar hardware
-                                físico. En Mini Lab lo utilizaremos para cargar
-                                el firmware que compilamos con Rust, conectar
-                                componentes virtuales y comprobar su
-                                funcionamiento.
+                                Elegí cómo comprobar tu primer firmware. Podés
+                                utilizar Velxio o una Raspberry Pi Pico 2 W real.
+                                No es necesario completar los dos recorridos.
+                                Si elegís hardware físico, seguí el apartado B
+                                de este paso y asegurate de haber instalado
+                                picotool en el paso 3.
                             </p>
                         </header>
+
+                        <h3 class="toolchain-block__title">
+                            A. Simulación con Velxio
+                        </h3>
 
                         <aside class="step-note">
                             <span class="step-note__icon" aria-hidden="true">
@@ -1893,10 +1895,12 @@ uart0.write_full_blocking(b"Mini Lab iniciado\r\n");</code></pre>
                             </span>
 
                             <p>
-                                En este primer recorrido vamos a comprobar dos
+                                En el simulador vamos a comprobar dos
                                 aspectos del firmware: una salida GPIO mediante
                                 un LED virtual y una salida UART mediante el
-                                Serial Monitor de Velxio.
+                                Serial Monitor de Velxio. Si omitiste la
+                                configuración UART del paso 5, solo podrás
+                                verificar el parpadeo del LED.
                             </p>
                         </aside>
 
@@ -2293,6 +2297,121 @@ LED OFF
                             </div>
                         </section>
 
+                        <!-- RECORRIDO B - HARDWARE FÍSICO -->
+                        <section id="primer-blinky-hardware" class="toolchain-block">
+                            <span class="toolchain-block__number">HW</span>
+                            <div class="toolchain-block__content">
+                                <h3 class="toolchain-block__title">
+                                    B. Hardware físico: tu primer Blinky
+                                </h3>
+                                <p class="toolchain-block__description">
+                                    Vamos a comprobar el funcionamiento del RP2350
+                                    haciendo parpadear un LED externo. Necesitás
+                                    una Raspberry Pi Pico 2 W, un LED, una resistencia
+                                    de 220 a 330 Ω, protoboard, cables y un cable USB
+                                    de datos. Debés tener picotool instalado y el
+                                    proyecto mini-lab-hello compilado (pasos 3 y 5).
+                                </p>
+
+                                <h4>1. Conectá el LED</h4>
+                                <p class="toolchain-block__description">
+                                    Con la placa desconectada de la alimentación,
+                                    armá el circuito: GPIO15 (pin físico 20) →
+                                    resistencia → ánodo del LED (pata larga) →
+                                    cátodo (pata corta) → GND (por ejemplo, pin 18).
+                                    Verificá la orientación de la placa con su pinout.
+                                    No conectes el LED directamente sin resistencia.
+                                </p>
+                                <aside class="step-note step-note--inline">
+                                    <span class="step-note__icon" aria-hidden="true">i</span>
+                                    <p>
+                                        En la Pico 2 W, el LED integrado no se controla
+                                        directamente por GPIO25. Usaremos el LED externo
+                                        en GPIO15 que configuramos en el paso 5.
+                                    </p>
+                                </aside>
+
+                                <h4>2. Prepará el firmware</h4>
+                                <p class="toolchain-block__description">
+                                    Desde src/main.rs verificá que el pin sea GPIO15.
+                                    Si solo querés comprobar el LED físico, conservá
+                                    la inicialización del template (clocks, pins y delay)
+                                    y usá el siguiente loop. Si agregaste UART en el paso 5,
+                                    también podés conservar ese firmware: no es necesario
+                                    conectar GP2 ni GP3 para observar el LED físico.
+                                </p>
+                                <div class="command-block">
+                                    <div class="command-block__header">
+                                        <span>src/main.rs</span><span>Rust</span>
+                                    </div>
+                                    <pre class="command-block__code"><code>let mut led_pin = pins.gpio15.into_push_pull_output();
+loop {
+    led_pin.set_high().unwrap();
+    delay.delay_ms(500);
+    led_pin.set_low().unwrap();
+    delay.delay_ms(500);
+}</code></pre>
+                                </div>
+                                <p class="toolchain-block__description">
+                                    Reemplazá el bloque de LED y el loop existentes,
+                                    no los dupliques. Conservá el import
+                                    <code>embedded_hal::digital::OutputPin</code>.
+                                    Si cambiás el código, volvé a compilar.
+                                </p>
+                                <div class="command-block">
+                                    <div class="command-block__header"><span>Terminal</span></div>
+                                    <pre class="command-block__code"><code>cargo build --release</code></pre>
+                                </div>
+
+                                <h4>3. Entrá en modo BOOTSEL</h4>
+                                <p class="toolchain-block__description">
+                                    Con la placa desconectada del USB, mantené
+                                    presionado BOOTSEL y conectá el cable USB a la
+                                    computadora. Soltá el botón cuando se detecte la
+                                    placa. Comprobá la comunicación con picotool.
+                                </p>
+                                <div class="command-block">
+                                    <div class="command-block__header"><span>Terminal</span></div>
+                                    <pre class="command-block__code"><code>picotool info -a</code></pre>
+                                </div>
+
+                                <h4>4. Cargá y ejecutá el firmware</h4>
+                                <p class="toolchain-block__description">
+                                    Desde la raíz de mini-lab-hello, cargá el ELF
+                                    compilado en la placa. Si elegiste otro nombre
+                                    para tu proyecto, adaptá el nombre del archivo.
+                                </p>
+                                <div class="command-block">
+                                    <div class="command-block__header"><span>Terminal</span><span>Hardware</span></div>
+                                    <pre class="command-block__code"><code>picotool load -u -v -x -t elf target/thumbv8m.main-none-eabihf/release/mini-lab-hello</code></pre>
+                                </div>
+                                <p class="toolchain-block__description">
+                                    Picotool carga y verifica el firmware; la opción
+                                    <code>-x</code> inicia su ejecución. Es normal que
+                                    la unidad BOOTSEL desaparezca cuando arranca el programa.
+                                    Para volver a cargar, repetí el ingreso a BOOTSEL.
+                                </p>
+
+                                <h4>5. Comprobá el resultado</h4>
+                                <div class="verification-result">
+                                    <span class="verification-result__icon">✓</span>
+                                    <p>
+                                        El LED debe encenderse durante 500 ms y apagarse
+                                        durante 500 ms, repetidamente. Si no parpadea,
+                                        revisá GPIO15, la polaridad del LED y GND con la
+                                        placa desconectada. Si picotool no detecta la placa,
+                                        revisá BOOTSEL, el cable de datos y los permisos USB
+                                        del paso 3.
+                                    </p>
+                                </div>
+                                <p class="toolchain-block__description">
+                                    Esta prueba verifica la ejecución del firmware y la
+                                    salida GPIO en hardware. La comunicación serial USB
+                                    se trabajará en el Tutorial 01.
+                                </p>
+                            </div>
+                        </section>
+
                         <!-- RESULTADO FINAL -->
 
                         <section class="environment-ready">
@@ -2314,10 +2433,10 @@ LED OFF
 
                                 <p class="environment-ready__description">
                                     Preparaste el entorno, compilaste firmware
-                                    Rust para RP2350, cargaste directamente el
-                                    ELF en Velxio y comprobaste su ejecución
-                                    mediante GPIO y salida serial. Ya podés
-                                    comenzar con las actividades de Mini Lab.
+                                    Rust para RP2350 y comprobaste su ejecución
+                                    en el simulador o en hardware físico mediante
+                                    el LED externo. Ya podés comenzar con las
+                                    actividades de Mini Lab.
                                 </p>
                             </div>
                         </section>
