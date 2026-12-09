@@ -617,9 +617,59 @@
                             </div>
                         </section>
 
-                        <!-- Binutils -->
+                        <!-- Build tools -->
                         <section class="toolchain-block">
                             <span class="toolchain-block__number"> 03 </span>
+
+                            <div class="toolchain-block__content">
+                                <h3 class="toolchain-block__title">
+                                    Herramientas de compilación del sistema
+                                </h3>
+
+                                <p class="toolchain-block__description">
+                                    Algunas herramientas de Rust necesitan un compilador y
+                                    un linker instalados en el sistema para poder compilarse.
+                                    En una instalación nueva de Linux estas herramientas
+                                    pueden no estar disponibles por defecto.
+                                </p>
+
+                                <div class="command-block">
+                                    <div class="command-block__header">
+                                        <span>Ubuntu / Debian</span>
+                                        <span>APT</span>
+                                    </div>
+
+                                    <pre class="command-block__code"><code>sudo apt update
+sudo apt install build-essential</code></pre>
+                                </div>
+
+                                <div class="command-block">
+                                    <div class="command-block__header">
+                                        <span>Arch Linux</span>
+                                        <span>Pacman</span>
+                                    </div>
+
+                                    <pre class="command-block__code"><code>sudo pacman -S --needed base-devel</code></pre>
+                                </div>
+
+                                <aside class="step-note">
+                                    <span class="step-note__icon" aria-hidden="true">
+                                        i
+                                    </span>
+
+                                    <p>
+                                        Estas herramientas incluyen el compilador y el linker
+                                        utilizados por Rust al instalar algunos programas.
+                                        Si falta el comando <code>cc</code>, Cargo puede mostrar
+                                        el error <code>linker 'cc' not found</code>.
+                                    </p>
+                                </aside>
+                            </div>
+                        </section>
+
+                        <!-- Binutils -->
+                        <section class="toolchain-block">
+                            <span class="toolchain-block__number"> 04 </span>
 
                             <div class="toolchain-block__content">
                                 <h3 class="toolchain-block__title">
@@ -650,7 +700,7 @@ rustup component add llvm-tools-preview</code></pre>
 
                         <!-- flip-link -->
                         <section class="toolchain-block">
-                            <span class="toolchain-block__number"> 04 </span>
+                            <span class="toolchain-block__number"> 05 </span>
                             <div class="toolchain-block__content">
                                 <h3 class="toolchain-block__title">
                                     flip-link
@@ -674,7 +724,7 @@ rustup component add llvm-tools-preview</code></pre>
 
                         <!-- Cargo Generate -->
                         <section class="toolchain-block">
-                            <span class="toolchain-block__number"> 05 </span>
+                            <span class="toolchain-block__number"> 06 </span>
 
                             <div class="toolchain-block__content">
                                 <h3 class="toolchain-block__title">
