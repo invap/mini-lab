@@ -804,8 +804,8 @@ rustup component add llvm-tools-preview</code></pre>
     <span class="toolchain-block__number">i</span>
     <div class="toolchain-block__content">
         <h3 class="toolchain-block__title">Resolución de problemas: error 4551</h3>
-        <p class="toolchain-block__description">Si Cargo informa que una directiva de control de aplicaciones bloqueó un archivo, Smart App Control puede estar impidiendo ejecutar los programas auxiliares de la compilación. Comprobá su estado en Seguridad de Windows, dentro de Control de aplicaciones y navegador.</p>
-        <p class="toolchain-block__description">No desactives protecciones como requisito general. En un equipo institucional, consultá al administrador. En un equipo personal, evaluá las alternativas y las advertencias del sistema antes de cambiar Smart App Control: desactivarlo reduce la seguridad y volver a activarlo depende de la versión y configuración de Windows. Si lo desactivás para una prueba, restaurá la protección cuando sea posible. El bloqueo puede repetirse al compilar otros proyectos.</p>
+        <p class="toolchain-block__description">Si Cargo informa que una directiva de control de aplicaciones bloqueó un archivo, Smart App Control puede estar impidiendo ejecutar los programas auxiliares de la compilación o herramientas de Cargo ya instaladas (por ejemplo, cargo-generate). Comprobá su estado en Seguridad de Windows, dentro de Control de aplicaciones y navegador.</p>
+        <p class="toolchain-block__description">No desactives protecciones como requisito general. En un equipo institucional, consultá al administrador. En un equipo personal, evaluá las alternativas y las advertencias del sistema antes de cambiar Smart App Control: desactivarlo reduce la seguridad y volver a activarlo depende de la versión y configuración de Windows. Si lo desactivás para una prueba, restaurá la protección cuando sea posible. El bloqueo puede repetirse al ejecutar las herramientas o al compilar otros proyectos. Si acabás de cambiar la configuración y el error continúa, comprobá el estado de la protección y, si corresponde, reiniciá Windows antes de repetir el comando. No hay garantía de que reactivar esta protección permita seguir compilando o ejecutando herramientas sin el mismo bloqueo.</p>
         <p class="toolchain-block__description">No es necesario desactivar Defender Antivirus ni el firewall. Consultá la <a href="https://support.microsoft.com/es-es/windows/security/threat-malware-protection/smart-app-control-frequently-asked-questions" target="_blank" rel="noopener noreferrer">documentación oficial de Microsoft</a>.</p>
     </div>
 </section>
@@ -1089,34 +1089,72 @@ sudo udevadm trigger</code></pre>
     <span class="toolchain-block__number">02</span>
     <div class="toolchain-block__content">
         <h3 class="toolchain-block__title">Instalá picotool (hardware físico)</h3>
-        <p class="toolchain-block__description">Si vas a utilizar hardware físico, descargá el ZIP precompilado de picotool para Windows x64 desde las <a href="https://github.com/raspberrypi/pico-sdk-tools/releases" target="_blank" rel="noopener noreferrer">publicaciones oficiales de Raspberry Pi</a>. Conservá juntos el ejecutable y los demás archivos del paquete.</p>
-<p class="toolchain-block__description">Extraé el ZIP dentro de una carpeta estable, por ejemplo <code>%USERPROFILE%\Tools\picotool</code>. Creala si todavía no existe:</p>
+<p class="toolchain-block__description">Si solo vas a utilizar Velxio, podés omitir este apartado.</p>
+<h4>1. Descargá picotool</h4>
+<p class="toolchain-block__description">Descargá únicamente el archivo <a href="https://github.com/raspberrypi/pico-sdk-tools/releases/download/v2.3.1-0/picotool-2.3.1-x64-win.zip">picotool-2.3.1-x64-win.zip</a> (Windows de 64 bits). No necesitás OpenOCD, Pico SDK Tools ni el código fuente. Podés consultar otras versiones en las <a href="https://github.com/raspberrypi/pico-sdk-tools/releases" target="_blank" rel="noopener noreferrer">publicaciones oficiales de Raspberry Pi</a>. Si no ves el archivo, desplegá «Show all assets». Elegí el ZIP cuyo nombre empiece con <code>picotool-</code> y termine en <code>-x64-win.zip</code>.</p>
+<h4>2. Extraé y organizá los archivos</h4>
+<p class="toolchain-block__description">Localizá el ZIP en la carpeta donde lo descargaste. Hacé clic derecho, elegí «Extraer todo» y abrí el resultado. El paquete contiene una carpeta con <code>picotool.exe</code> y los archivos necesarios para ejecutarlo.</p>
+<p class="toolchain-block__description">Creá una carpeta <code>Tools</code> dentro de tu carpeta de usuario (si no existe):</p>
 <div class="command-block">
     <div class="command-block__header"><span>PowerShell</span></div>
-    <pre class="command-block__code"><code>New-Item -ItemType Directory -Force &quot;$env:USERPROFILE\Tools\picotool&quot;</code></pre>
+    <pre class="command-block__code"><code>New-Item -ItemType Directory -Force &quot;$env:USERPROFILE\Tools&quot;</code></pre>
 </div>
-<p class="toolchain-block__description">Después de extraer el paquete, localizá el ejecutable y agregá su carpeta al PATH de tu usuario. Ejecutá las siguientes líneas en PowerShell:</p>
+<p class="toolchain-block__description">Mové la carpeta extraída que contiene directamente <code>picotool.exe</code> a <code>Tools</code> y, si es necesario, renombrala a <code>picotool</code>. Conservá todos los archivos juntos. La ubicación final debe ser:</p>
+<div class="command-block">
+    <div class="command-block__header"><span>Ruta del ejecutable</span></div>
+    <pre class="command-block__code"><code>%USERPROFILE%\Tools\picotool\picotool.exe</code></pre>
+</div>
+<aside class="step-note">
+    <span class="step-note__icon" aria-hidden="true">i</span>
+    <p>No crees otra carpeta <code>picotool</code> dentro de la que ya trae el ZIP. Si te quedó <code>Tools\picotool\picotool\</code>, mové el contenido de la carpeta interna al nivel anterior sin sobrescribir otros archivos.</p>
+</aside>
+<h4>3. Configurá el PATH</h4>
+<p class="toolchain-block__description">El PATH permite ejecutar picotool desde cualquier carpeta. Comprobá primero que la ruta sea correcta:</p>
 <div class="command-block">
     <div class="command-block__header"><span>PowerShell</span></div>
-    <pre class="command-block__code"><code>$picotool = Get-ChildItem &quot;$env:USERPROFILE\Tools\picotool&quot; -Recurse -Filter picotool.exe | Select-Object -First 1
-if (-not $picotool) { throw &quot;No se encontro picotool.exe&quot; }
-$dir = $picotool.DirectoryName
+    <pre class="command-block__code"><code>Test-Path &quot;$env:USERPROFILE\Tools\picotool\picotool.exe&quot;</code></pre>
+</div>
+<div class="verification-result">
+    <span class="verification-result__icon" aria-hidden="true">✓</span>
+    <p>Debe devolver <code>True</code>. Si devuelve <code>False</code>, revisá la ubicación del ejecutable antes de continuar.</p>
+</div>
+<p class="toolchain-block__description">Ejecutá el bloque completo en PowerShell. Agrega la ruta al PATH del usuario y de la terminal actual sin repetirla:</p>
+<div class="command-block">
+    <div class="command-block__header"><span>PowerShell</span></div>
+    <pre class="command-block__code"><code>$picotoolDir = &quot;$env:USERPROFILE\Tools\picotool&quot;
 $userPath = [Environment]::GetEnvironmentVariable(&quot;Path&quot;, &quot;User&quot;)
-if (($userPath -split &#x27;;&#x27;) -notcontains $dir) {
-    [Environment]::SetEnvironmentVariable(&quot;Path&quot;, ((@($userPath, $dir) | Where-Object { $_ }) -join &#x27;;&#x27;), &quot;User&quot;)
+
+if (($userPath -split &quot;;&quot;) -notcontains $picotoolDir) {
+    [Environment]::SetEnvironmentVariable(&quot;Path&quot;, &quot;$userPath;$picotoolDir&quot;, &quot;User&quot;)
 }
-if (($env:Path -split &#x27;;&#x27;) -notcontains $dir) { $env:Path += &quot;;$dir&quot; }</code></pre>
+
+if (($env:Path -split &quot;;&quot;) -notcontains $picotoolDir) {
+    $env:Path += &quot;;$picotoolDir&quot;
+}</code></pre>
 </div>
+<h4>4. Verificá la instalación</h4>
 <div class="command-block">
     <div class="command-block__header"><span>PowerShell</span></div>
     <pre class="command-block__code"><code>picotool version</code></pre>
 </div>
-<p class="toolchain-block__description">Para verificar la conexión, desconectá la Raspberry Pi Pico 2 W, mantené presionado BOOTSEL, conectá un cable USB de datos y soltá el botón.</p>
+<div class="verification-result">
+    <span class="verification-result__icon" aria-hidden="true">✓</span>
+    <p>Debe mostrar la versión instalada de picotool, por ejemplo <code>2.3.1</code>, sin errores.</p>
+</div>
+<h4>5. Verificá la conexión con la placa</h4>
+<p class="toolchain-block__description">Desconectá la Raspberry Pi Pico 2 W del USB, mantené presionado BOOTSEL, conectala con un cable USB de datos y soltá el botón.</p>
 <div class="command-block">
     <div class="command-block__header"><span>PowerShell</span></div>
     <pre class="command-block__code"><code>picotool info -a</code></pre>
 </div>
-<aside class="step-note"><span class="step-note__icon" aria-hidden="true">i</span><p>Si no detecta la placa, comprobá el cable de datos, el modo BOOTSEL y el Administrador de dispositivos. Consultá la documentación de picotool para tu modelo antes de instalar o reemplazar controladores USB.</p></aside>
+<div class="verification-result">
+    <span class="verification-result__icon" aria-hidden="true">✓</span>
+    <p>Picotool debe reconocer la placa y mostrar información del RP2350. No hace falta cargar un firmware para verificar la conexión.</p>
+</div>
+<aside class="step-note">
+    <span class="step-note__icon" aria-hidden="true">i</span>
+    <p>Si no detecta la placa, comprobá el cable de datos, el modo BOOTSEL y el Administrador de dispositivos. Consultá la documentación de picotool para tu modelo antes de instalar o reemplazar controladores USB.</p>
+</aside>
     </div>
 </section>
 </div>
@@ -1315,50 +1353,36 @@ if (($env:Path -split &#x27;;&#x27;) -notcontains $dir) { $env:Path += &quot;;$d
                                 </div>
                             </div>
                             <p class="verification-command-label">LLVM Tools</p>
-                            <div class="command-block">
-                                <div class="command-block__header">
-                                    <span>Terminal</span>
-                                </div>
-                                <pre
-                                    class="command-block__code"
-                                ><code>rustup component list --installed</code></pre>
-                            </div>
-
-                            <p class="verification-command-label">
-                                cargo-binutils
-                            </p>
-                            <div class="command-block">
-                                <div class="command-block__header">
-                                    <span>Terminal</span>
-                                </div>
-                                <pre
-                                    class="command-block__code"
-                                ><code>cargo install --list</code></pre>
-                            </div>
-
-                            <p class="verification-command-label">flip-link</p>
-
-                            <div class="command-block">
-                                <div class="command-block__header">
-                                    <span>Terminal</span>
-                                </div>
-                                <pre
-                                    class="command-block__code"
-                                ><code>cargo install --list</code></pre>
-                            </div>
-
-                            <p class="verification-command-label">
-                                cargo-generate
-                            </p>
-
-                            <div class="command-block">
-                                <div class="command-block__header">
-                                    <span>Terminal</span>
-                                </div>
-                                <pre
-                                    class="command-block__code"
-                                ><code>cargo generate --version</code></pre>
-                            </div>
+<div class="command-block">
+    <div class="command-block__header"><span>Terminal</span></div>
+    <pre class="command-block__code"><code>rustup component list --installed</code></pre>
+</div>
+<div class="verification-result">
+    <span class="verification-result__icon" aria-hidden="true">✓</span>
+    <p>La salida debe incluir un componente cuyo nombre comience con <code>llvm-tools</code>.</p>
+</div>
+<p class="verification-command-label">Herramientas adicionales de Cargo</p>
+<div class="command-block">
+    <div class="command-block__header"><span>Terminal</span></div>
+    <pre class="command-block__code"><code>cargo install --list</code></pre>
+</div>
+<div class="verification-result">
+    <span class="verification-result__icon" aria-hidden="true">✓</span>
+    <p>Comprobá que aparezcan <code>cargo-binutils</code>, <code>flip-link</code> y <code>cargo-generate</code>, junto con sus versiones.</p>
+</div>
+<p class="verification-command-label">cargo-generate</p>
+<div class="command-block">
+    <div class="command-block__header"><span>Terminal</span></div>
+    <pre class="command-block__code"><code>cargo generate --version</code></pre>
+</div>
+<div class="verification-result">
+    <span class="verification-result__icon" aria-hidden="true">✓</span>
+    <p>Debe mostrar la versión de <code>cargo-generate</code> sin errores. Esto verifica que puede ejecutarse, además de estar instalado.</p>
+</div>
+<aside class="step-note" data-mini-lab-os="windows" hidden>
+    <span class="step-note__icon" aria-hidden="true">i</span>
+    <p>Si aparece el error <code>4551</code> al ejecutar una herramienta, consultá «Resolución de problemas: error 4551» al final del paso 2 (Instalá la toolchain). El bloqueo de Smart App Control puede ocurrir después de instalar las herramientas. No es necesario desactivar Defender Antivirus ni el firewall.</p>
+</aside>
                         </section>
 
                         <!-- =====================================
@@ -1897,11 +1921,7 @@ uart0.write_full_blocking(b"Mini Lab iniciado\r\n");</code></pre>
                                     </span>
 
                                     <p>
-                                        Aunque el archivo no tenga una extensión
-                                        visible, es un ejecutable ELF ARM.
-                                        Velxio puede cargar este archivo
-                                        directamente, por lo que no necesitamos
-                                        convertirlo a BIN o UF2.
+                                        Seleccioná el archivo <code>mini-lab-hello</code> sin extensión: es el firmware ejecutable ELF ARM. No lo confundas con <code>mini-lab-hello.d</code>, que contiene información de dependencias de compilación. Velxio puede cargar el ELF directamente, sin convertirlo a BIN o UF2. En Windows, si usás el Explorador de archivos, activá la visualización de extensiones para distinguir ambos archivos.
                                     </p>
                                 </aside>
                             </div>
