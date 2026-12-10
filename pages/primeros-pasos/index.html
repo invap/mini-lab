@@ -241,6 +241,17 @@
                         <!-- Presentación -->
 
                         <div class="steps-hero__content">
+                            <div class="step-os-selector" role="group" aria-label="Sistema operativo">
+                                <button type="button" class="step-os-selector__option" data-os-select="linux" aria-pressed="true">
+                                    <span class="step-os-selector__dot" aria-hidden="true"></span>
+                                    Linux
+                                </button>
+                                <button type="button" class="step-os-selector__option" data-os-select="windows" aria-pressed="false">
+                                    <span class="step-os-selector__dot" aria-hidden="true"></span>
+                                    Windows
+                                </button>
+                            </div>
+
                             <p class="steps-hero__eyebrow">
                                 <span
                                     class="steps-hero__eyebrow-dot"
@@ -259,14 +270,7 @@
                                 comenzar a desarrollar sistemas embebidos con
                                 Rust en Mini Lab.
                             </p>
-<div class="step-os-selector">
-    <label for="mini-lab-os">Sistema operativo</label>
-    <select id="mini-lab-os">
-        <option value="linux">Linux</option>
-        <option value="windows">Windows</option>
-    </select>
-    <p id="mini-lab-os-help">Elegí el sistema en el que vas a desarrollar.</p>
-</div>
+
                         </div>
 
                         <!-- Progreso -->

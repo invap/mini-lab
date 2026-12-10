@@ -191,8 +191,8 @@ showStep(initialStepId, false);
 
 // Selector de sistema operativo de Primeros pasos.
 (() => {
-    const selector = document.querySelector("#mini-lab-os");
-    if (!selector) return;
+    const buttons = [...document.querySelectorAll("[data-os-select]")];
+    if (!buttons.length) return;
     const sections = [...document.querySelectorAll("[data-mini-lab-os]")];
     const key = "mini-lab-primeros-pasos-os";
     let saved = null;
@@ -200,10 +200,18 @@ showStep(initialStepId, false);
     const detected = /Windows/i.test(navigator.userAgent) ? "windows" : "linux";
     const apply = (value) => {
         const os = value === "windows" ? "windows" : "linux";
-        selector.value = os;
-        sections.forEach((section) => { section.hidden = section.dataset.miniLabOs !== os; });
+        buttons.forEach((button) => {
+            const selected = button.dataset.osSelect === os;
+            button.setAttribute("aria-pressed", String(selected));
+
+        });
+        sections.forEach((section) => {
+            section.hidden = section.dataset.miniLabOs !== os;
+        });
         try { localStorage.setItem(key, os); } catch (_) { /* selección válida sin persistencia */ }
     };
     apply(saved === "windows" || saved === "linux" ? saved : detected);
-    selector.addEventListener("change", () => apply(selector.value));
+    buttons.forEach((button) => {
+        button.addEventListener("click", () => apply(button.dataset.osSelect));
+    });
 })();
