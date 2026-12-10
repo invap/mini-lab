@@ -1347,3 +1347,24 @@ too.toolchain-block__number {
     font-size: 0.82rem;
     line-height: 1.6;
 }
+
+/* Selector de sistema operativo */
+.step-os-selector {
+    display: grid;
+    gap: 0.45rem;
+    max-width: 20rem;
+    margin-top: 1.25rem;
+}
+.step-os-selector label { font-weight: 600; }
+.step-os-selector select {
+    font: inherit;
+    padding: 0.55rem 0.75rem;
+    border: 1px solid currentColor;
+    border-radius: 0.5rem;
+    background: transparent;
+    color: inherit;
+    color-scheme: light dark;
+}
+.step-os-selector select option { color: CanvasText; background: Canvas; }
+.step-os-selector p { margin: 0; font-size: 0.875rem; }
+[data-mini-lab-os][hidden] { display: none !important; }

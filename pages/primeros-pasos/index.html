@@ -259,6 +259,14 @@
                                 comenzar a desarrollar sistemas embebidos con
                                 Rust en Mini Lab.
                             </p>
+<div class="step-os-selector">
+    <label for="mini-lab-os">Sistema operativo</label>
+    <select id="mini-lab-os">
+        <option value="linux">Linux</option>
+        <option value="windows">Windows</option>
+    </select>
+    <p id="mini-lab-os-help">Elegí el sistema en el que vas a desarrollar.</p>
+</div>
                         </div>
 
                         <!-- Progreso -->
@@ -328,12 +336,10 @@
                                 </span>
                             </div>
 
-                            <h2 class="step-article__title">Linux</h2>
+                            <h2 class="step-article__title">Prepará tu sistema operativo</h2>
 
                             <p class="step-article__lead">
-                                Mini Lab utiliza Linux nativo como entorno de
-                                desarrollo para trabajar con la toolchain de
-                                Rust y el entorno de simulación.
+                                Elegí Linux o Windows para preparar la toolchain de Rust. Los pasos se adaptarán al sistema seleccionado.
                             </p>
                         </header>
 
@@ -345,10 +351,7 @@
                             </span>
 
                             <p>
-                                Los pasos de esta guía están pensados para
-                                realizarse sobre Linux instalado de forma
-                                nativa. Otros entornos no forman parte del
-                                alcance actual de Mini Lab.
+                                Usaremos el sistema operativo de forma nativa. En Windows, el alcance de este recorrido es preparar el entorno y comprobar el LED sobre hardware físico; no incluye todavía los demás tutoriales físicos.
                             </p>
                         </aside>
 
@@ -370,13 +373,13 @@
 
                                     <div class="step-checklist__content">
                                         <span class="step-checklist__label">
-                                            Linux instalado de forma nativa
+                                            Sistema operativo instalado de forma nativa
                                         </span>
 
                                         <span
                                             class="step-checklist__description"
                                         >
-                                            Ubuntu, Debian, Arch o similar
+                                            Linux (Ubuntu, Debian, Arch o similar) o Windows 11 x64
                                         </span>
                                     </div>
                                 </li>
@@ -419,7 +422,7 @@
                                         <span
                                             class="step-checklist__description"
                                         >
-                                            Bash o Zsh
+                                            Bash o Zsh en Linux; PowerShell en Windows
                                         </span>
                                     </div>
                                 </li>
@@ -452,9 +455,7 @@
 
                         <aside class="step-tip">
                             <p>
-                                Si ya tenés Linux instalado y una terminal
-                                disponible, podés avanzar directamente al
-                                siguiente paso.
+                                Si ya tenés tu sistema instalado y una terminal disponible, podés avanzar al siguiente paso.
                             </p>
                         </aside>
                     </article>
@@ -538,10 +539,9 @@
                                     </div>
                                 </dl>
 
-                                <p class="toolchain-block__description">
-                                    En Linux, que es el sistema soportado
-                                    actualmente por Mini Lab, podés iniciar la
-                                    instalación con:
+                                <div data-mini-lab-os="linux">
+<p class="toolchain-block__description">
+                                    En Linux, podés iniciar la instalación con:
                                 </p>
 
                                 <div class="command-block">
@@ -568,6 +568,39 @@
                                         class="command-block__code"
                                     ><code>source "$HOME/.cargo/env"</code></pre>
                                 </div>
+</div>
+<div data-mini-lab-os="windows" hidden>
+<p class="toolchain-block__description">En Windows 11 de 64 bits (Intel o AMD), abrí PowerShell. Comprobá que WinGet esté disponible:</p>
+<div class="command-block">
+    <div class="command-block__header"><span>PowerShell</span></div>
+    <pre class="command-block__code"><code>winget --version</code></pre>
+</div>
+<p class="toolchain-block__description">Si no tenés Git, instalalo:</p>
+<div class="command-block">
+    <div class="command-block__header"><span>PowerShell</span></div>
+    <pre class="command-block__code"><code>winget install --id Git.Git --exact --source winget</code></pre>
+</div>
+<p class="toolchain-block__description">Instalá las herramientas de compilación de Microsoft (MSVC y Windows SDK). No hace falta instalar el IDE completo de Visual Studio:</p>
+<div class="command-block">
+    <div class="command-block__header"><span>PowerShell</span></div>
+    <pre class="command-block__code"><code>winget install --id Microsoft.VisualStudio.BuildTools --exact --source winget --override &quot;--wait --passive --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended&quot;</code></pre>
+</div>
+<aside class="step-note"><span class="step-note__icon" aria-hidden="true">i</span><p>Dejá finalizar Visual Studio Installer. Si WinGet solicita reiniciar Windows, guardá tu trabajo y reiniciá antes de continuar.</p></aside>
+<p class="toolchain-block__description">Instalá Rustup, Rust y Cargo. Si el asistente ofrece opciones, mantené la toolchain predeterminada MSVC:</p>
+<div class="command-block">
+    <div class="command-block__header"><span>PowerShell</span></div>
+    <pre class="command-block__code"><code>winget install --id Rustlang.Rustup --exact --source winget</code></pre>
+</div>
+<p class="toolchain-block__description">Cerrá PowerShell y volvé a abrirlo. Si los comandos siguen sin reconocerse, reiniciá Windows y repetí la verificación:</p>
+<div class="command-block">
+    <div class="command-block__header"><span>PowerShell</span></div>
+    <pre class="command-block__code"><code>rustup --version
+rustc --version
+cargo --version
+rustup show</code></pre>
+</div>
+<p class="toolchain-block__description">La toolchain activa esperada es <code>stable-x86_64-pc-windows-msvc</code>.</p>
+</div>
                             </div>
                         </section>
 
@@ -625,6 +658,8 @@
                                 <h3 class="toolchain-block__title">
                                     Herramientas de compilación del sistema
                                 </h3>
+<div data-mini-lab-os="linux">
+
 
                                 <p class="toolchain-block__description">
                                     Algunas herramientas de Rust necesitan un compilador y
@@ -664,7 +699,13 @@ sudo apt install build-essential</code></pre>
                                         el error <code>linker 'cc' not found</code>.
                                     </p>
                                 </aside>
-                            </div>
+                            
+</div>
+<div data-mini-lab-os="windows" hidden>
+<p class="toolchain-block__description">Las herramientas MSVC y Windows SDK ya se instalaron en el bloque 01. No hace falta instalar un compilador de Linux.</p>
+<p class="toolchain-block__description">Si la instalación de Cargo falla porque no encuentra <code>link.exe</code>, verificá en Visual Studio Installer que la carga de trabajo de desarrollo de escritorio con C++ esté completa.</p>
+<aside class="step-note"><span class="step-note__icon" aria-hidden="true">i</span><p>Si aparece <code>os error 4551</code>, consultá la resolución de problemas al final de este paso.</p></aside>
+</div></div>
                         </section>
 
                         <!-- Binutils -->
@@ -755,7 +796,16 @@ rustup component add llvm-tools-preview</code></pre>
                                 </p>
                             </div>
                         </section>
-                    </article>
+                    <section class="toolchain-block" id="windows-error-4551" data-mini-lab-os="windows" hidden>
+    <span class="toolchain-block__number">i</span>
+    <div class="toolchain-block__content">
+        <h3 class="toolchain-block__title">Resolución de problemas: error 4551</h3>
+        <p class="toolchain-block__description">Si Cargo informa que una directiva de control de aplicaciones bloqueó un archivo, Smart App Control puede estar impidiendo ejecutar los programas auxiliares de la compilación. Comprobá su estado en Seguridad de Windows, dentro de Control de aplicaciones y navegador.</p>
+        <p class="toolchain-block__description">No desactives protecciones como requisito general. En un equipo institucional, consultá al administrador. En un equipo personal, evaluá las alternativas y las advertencias del sistema antes de cambiar Smart App Control: desactivarlo reduce la seguridad y volver a activarlo depende de la versión y configuración de Windows. Si lo desactivás para una prueba, restaurá la protección cuando sea posible. El bloqueo puede repetirse al compilar otros proyectos.</p>
+        <p class="toolchain-block__description">No es necesario desactivar Defender Antivirus ni el firewall. Consultá la <a href="https://support.microsoft.com/es-es/windows/security/threat-malware-protection/smart-app-control-frequently-asked-questions" target="_blank" rel="noopener noreferrer">documentación oficial de Microsoft</a>.</p>
+    </div>
+</section>
+</article>
                 </div>
             </section>
 
@@ -783,7 +833,7 @@ rustup component add llvm-tools-preview</code></pre>
                                 </span>
                             </div>
 
-                            <h2 class="step-article__title">Configurá Linux</h2>
+                            <h2 class="step-article__title">Configurá tu sistema</h2>
 
                             <p class="step-article__lead">
                                 Con la toolchain de Rust preparada, ahora vamos
@@ -793,9 +843,10 @@ rustup component add llvm-tools-preview</code></pre>
                             </p>
                         </header>
 
-                        <div class="system-platform">
+                        <div data-mini-lab-os="linux">
+<div class="system-platform">
                             <span class="system-platform__label">
-                                Sistema actualmente soportado
+                                Sistema seleccionado
                             </span>
                             <span class="system-platform__badge"> Linux </span>
                         </div>
@@ -1018,7 +1069,54 @@ sudo udevadm trigger</code></pre>
                                 </aside>
                             </div>
                         </section>
-                    </article>
+                    
+</div>
+<div data-mini-lab-os="windows" hidden>
+<section class="toolchain-block">
+    <span class="toolchain-block__number">01</span>
+    <div class="toolchain-block__content">
+        <h3 class="toolchain-block__title">Verificá Git</h3>
+        <p class="toolchain-block__description">Git se instaló en el paso anterior. Comprobá su versión:</p><div class="command-block">
+    <div class="command-block__header"><span>PowerShell</span></div>
+    <pre class="command-block__code"><code>git --version</code></pre>
+</div>
+    </div>
+</section><section class="toolchain-block">
+    <span class="toolchain-block__number">02</span>
+    <div class="toolchain-block__content">
+        <h3 class="toolchain-block__title">Instalá picotool (hardware físico)</h3>
+        <p class="toolchain-block__description">Si vas a utilizar hardware físico, descargá el ZIP precompilado de picotool para Windows x64 desde las <a href="https://github.com/raspberrypi/pico-sdk-tools/releases" target="_blank" rel="noopener noreferrer">publicaciones oficiales de Raspberry Pi</a>. Conservá juntos el ejecutable y los demás archivos del paquete.</p>
+<p class="toolchain-block__description">Extraé el ZIP dentro de una carpeta estable, por ejemplo <code>%USERPROFILE%\Tools\picotool</code>. Creala si todavía no existe:</p>
+<div class="command-block">
+    <div class="command-block__header"><span>PowerShell</span></div>
+    <pre class="command-block__code"><code>New-Item -ItemType Directory -Force &quot;$env:USERPROFILE\Tools\picotool&quot;</code></pre>
+</div>
+<p class="toolchain-block__description">Después de extraer el paquete, localizá el ejecutable y agregá su carpeta al PATH de tu usuario. Ejecutá las siguientes líneas en PowerShell:</p>
+<div class="command-block">
+    <div class="command-block__header"><span>PowerShell</span></div>
+    <pre class="command-block__code"><code>$picotool = Get-ChildItem &quot;$env:USERPROFILE\Tools\picotool&quot; -Recurse -Filter picotool.exe | Select-Object -First 1
+if (-not $picotool) { throw &quot;No se encontro picotool.exe&quot; }
+$dir = $picotool.DirectoryName
+$userPath = [Environment]::GetEnvironmentVariable(&quot;Path&quot;, &quot;User&quot;)
+if (($userPath -split &#x27;;&#x27;) -notcontains $dir) {
+    [Environment]::SetEnvironmentVariable(&quot;Path&quot;, ((@($userPath, $dir) | Where-Object { $_ }) -join &#x27;;&#x27;), &quot;User&quot;)
+}
+if (($env:Path -split &#x27;;&#x27;) -notcontains $dir) { $env:Path += &quot;;$dir&quot; }</code></pre>
+</div>
+<div class="command-block">
+    <div class="command-block__header"><span>PowerShell</span></div>
+    <pre class="command-block__code"><code>picotool version</code></pre>
+</div>
+<p class="toolchain-block__description">Para verificar la conexión, desconectá la Raspberry Pi Pico 2 W, mantené presionado BOOTSEL, conectá un cable USB de datos y soltá el botón.</p>
+<div class="command-block">
+    <div class="command-block__header"><span>PowerShell</span></div>
+    <pre class="command-block__code"><code>picotool info -a</code></pre>
+</div>
+<aside class="step-note"><span class="step-note__icon" aria-hidden="true">i</span><p>Si no detecta la placa, comprobá el cable de datos, el modo BOOTSEL y el Administrador de dispositivos. Consultá la documentación de picotool para tu modelo antes de instalar o reemplazar controladores USB.</p></aside>
+    </div>
+</section>
+</div>
+</article>
                 </div>
             </section>
 
@@ -1052,7 +1150,7 @@ sudo udevadm trigger</code></pre>
                             <p class="step-article__lead">
                                 Antes de crear nuestro primer proyecto, vamos a
                                 comprobar que la toolchain de Rust y las
-                                herramientas de Linux quedaron instaladas
+                                herramientas del sistema quedaron instaladas
                                 correctamente.
                             </p>
                         </header>
@@ -1178,7 +1276,7 @@ sudo udevadm trigger</code></pre>
                                 </div>
                                 <pre
                                     class="command-block__code"
-                                ><code>rustup target list --installed | grep thumbv8m.main-none-eabihf</code></pre>
+                                ><code>rustup target list --installed</code></pre>
                             </div>
 
                             <div class="verification-result">
@@ -1219,7 +1317,7 @@ sudo udevadm trigger</code></pre>
                                 </div>
                                 <pre
                                     class="command-block__code"
-                                ><code>rustup component list --installed | grep llvm-tools</code></pre>
+                                ><code>rustup component list --installed</code></pre>
                             </div>
 
                             <p class="verification-command-label">
@@ -1231,7 +1329,7 @@ sudo udevadm trigger</code></pre>
                                 </div>
                                 <pre
                                     class="command-block__code"
-                                ><code>cargo install --list | grep cargo-binutils</code></pre>
+                                ><code>cargo install --list</code></pre>
                             </div>
 
                             <p class="verification-command-label">flip-link</p>
@@ -1242,7 +1340,7 @@ sudo udevadm trigger</code></pre>
                                 </div>
                                 <pre
                                     class="command-block__code"
-                                ><code>cargo install --list | grep flip-link</code></pre>
+                                ><code>cargo install --list</code></pre>
                             </div>
 
                             <p class="verification-command-label">
