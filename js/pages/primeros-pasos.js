@@ -188,3 +188,30 @@ const initialStepId = stepFromHash
     ? stepFromHash[0]
     : steps.keys().next().value;
 showStep(initialStepId, false);
+
+// Selector de sistema operativo de Primeros pasos.
+(() => {
+    const buttons = [...document.querySelectorAll("[data-os-select]")];
+    if (!buttons.length) return;
+    const sections = [...document.querySelectorAll("[data-mini-lab-os]")];
+    const key = "mini-lab-primeros-pasos-os";
+    let saved = null;
+    try { saved = localStorage.getItem(key); } catch (_) { /* almacenamiento no disponible */ }
+    const detected = /Windows/i.test(navigator.userAgent) ? "windows" : "linux";
+    const apply = (value) => {
+        const os = value === "windows" ? "windows" : "linux";
+        buttons.forEach((button) => {
+            const selected = button.dataset.osSelect === os;
+            button.setAttribute("aria-pressed", String(selected));
+
+        });
+        sections.forEach((section) => {
+            section.hidden = section.dataset.miniLabOs !== os;
+        });
+        try { localStorage.setItem(key, os); } catch (_) { /* selección válida sin persistencia */ }
+    };
+    apply(saved === "windows" || saved === "linux" ? saved : detected);
+    buttons.forEach((button) => {
+        button.addEventListener("click", () => apply(button.dataset.osSelect));
+    });
+})();
