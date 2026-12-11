@@ -2132,8 +2132,10 @@ let clocks = init_clocks_and_plls(
 
                                 <p class="activity-section__lead">
                                     Igual que en el Tutorial 1, la Pico 2
-                                    aparecerá en Linux como un puerto serial
-                                    USB.
+                                    aparecerá como un puerto serial USB,
+                                    identificado como <code>/dev/ttyACM0</code>
+                                    en Linux o, por ejemplo, <code>COM3</code>
+                                    en Windows.
                                 </p>
                             </header>
 
@@ -2441,7 +2443,8 @@ loop {
 
                                 <p class="activity-section__lead">
                                     Cargá el firmware en la Pico 2 y abrí el
-                                    puerto serial USB desde Linux.
+                                    puerto serial USB siguiendo las instrucciones
+                                    correspondientes a tu sistema operativo.
                                 </p>
                             </header>
 
@@ -2458,7 +2461,7 @@ loop {
 
                             <div class="command-block">
                                 <div class="command-block__header">
-                                    <span>Terminal</span>
+                                    <span>Linux</span>
                                     <span>USB CDC</span>
                                 </div>
 
@@ -2468,12 +2471,74 @@ loop {
                             </div>
 
                             <p class="activity-section__lead">
+                                En Windows, abrí PowerShell e identificá
+                                los puertos seriales disponibles:
+                            </p>
+
+                            <div class="command-block">
+                                <div class="command-block__header">
+                                    <span>Windows / PowerShell</span>
+                                    <span>Puertos disponibles</span>
+                                </div>
+
+                                <pre
+                                    class="command-block__code"
+                                ><code>[System.IO.Ports.SerialPort]::GetPortNames()</code></pre>
+                            </div>
+
+                            <p class="activity-section__lead">
+                                Identificá el puerto correspondiente a la Pico 2.
+                                En el siguiente comando, reemplazá <code>COM3</code>
+                                por el puerto de tu placa.
+                            </p>
+
+                            <div class="command-block">
+                                <div class="command-block__header">
+                                    <span>Windows / PowerShell</span>
+                                    <span>USB CDC</span>
+                                </div>
+
+                                <pre
+                                    class="command-block__code"
+                                ><code>$port = [System.IO.Ports.SerialPort]::new("COM3", 115200)
+$port.DtrEnable = $true
+$port.ReadTimeout = 1000
+$port.Open()
+
+try {
+    while ($true) {
+        try {
+            $port.ReadLine()
+        } catch [System.TimeoutException] {}
+    }
+} finally {
+    $port.Close()
+}</code></pre>
+                            </div>
+
+                            <aside class="activity-note">
+                                <span
+                                    class="activity-note__icon"
+                                    aria-hidden="true"
+                                >
+                                    i
+                                </span>
+
+                                <p>
+                                    Si no sabés qué puerto corresponde a la Pico 2,
+                                    desconectá y volvé a conectar la placa para
+                                    identificarlo. Presioná <code>Ctrl + C</code>
+                                    para detener la lectura del puerto serial.
+                                </p>
+                            </aside>
+
+                            <p class="activity-section__lead">
                                 Deberías obtener una salida similar a:
                             </p>
 
                             <div class="command-block">
                                 <div class="command-block__header">
-                                    <span>/dev/ttyACM0</span>
+                                    <span>USB CDC</span>
                                     <span>Salida</span>
                                 </div>
 
